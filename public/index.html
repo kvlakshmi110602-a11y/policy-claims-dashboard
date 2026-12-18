@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Policy Claims Dashboard</title>
+<style>body{font-family:system-ui,sans-serif;margin:2rem;color:#14213d}table{border-collapse:collapse;width:100%}th,td{border:1px solid #cbd5e1;padding:.5rem;text-align:left}.cards{display:flex;gap:1rem;flex-wrap:wrap}.card{border:1px solid #cbd5e1;border-radius:12px;padding:1rem;min-width:140px}label{font-weight:600;margin-right:.5rem}</style></head>
+<body>
+<main>
+<h1>Policy Claims Dashboard</h1>
+<p>Sample-data demo for a finance/insurance claims workflow. No real customer data.</p>
+<section class="cards" id="cards" aria-label="Claims summary"></section>
+<form role="search" id="filters">
+<label for="q">Search claims</label><input id="q" type="search">
+<label for="status">Status</label>
+<select id="status"><option>All</option><option>In Review</option><option>Approved</option><option>Pending Documents</option><option>Denied</option></select>
+</form>
+<div id="results" aria-live="polite"></div>
+</main>
+<script>
+async function load(){
+  const q=document.getElementById('q').value, status=document.getElementById('status').value;
+  const data=await (await fetch('/api/claims?status='+encodeURIComponent(status)+'&q='+encodeURIComponent(q))).json();
+  const claims=data.claims;
+  document.getElementById('cards').innerHTML=[['Total claims',claims.length],['In review',claims.filter(c=>c.status==='In Review').length],['Approved',claims.filter(c=>c.status==='Approved').length],['Total amount','$'+claims.reduce((s,c)=>s+c.amount,0).toLocaleString()]].map(([l,v])=>'<article class="card"><h2>'+l+'</h2><p>'+v+'</p></article>').join('');
+  document.getElementById('results').innerHTML=claims.length?'<table><caption>Insurance claims (sample data)</caption><thead><tr><th scope="col">Claim ID</th><th scope="col">Policyholder</th><th scope="col">Type</th><th scope="col">Status</th><th scope="col">Amount</th><th scope="col">Filed</th><th scope="col">Priority</th></tr></thead><tbody>'+claims.map(c=>'<tr><th scope="row">'+c.id+'</th><td>'+c.policyholder+'</td><td>'+c.type+'</td><td>'+c.status+'</td><td>$'+c.amount.toLocaleString()+'</td><td>'+c.filedOn+'</td><td>'+c.priority+'</td></tr>').join('')+'</tbody></table>':'<p>No claims match your search.</p>';
+}
+document.getElementById('filters').addEventListener('input',load); load();
+</script>
+</body></html>
